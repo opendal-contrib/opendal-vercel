@@ -35,7 +35,7 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 Run the offline test suite with:
 
 ```shell
-cargo test --all
+cargo test --workspace
 ```
 
 The offline tests use in-process scripted HTTP transports with the real service
