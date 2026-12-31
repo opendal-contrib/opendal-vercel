@@ -64,3 +64,31 @@ jobs:
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --workspace --no-deps
+
+      - name: Package crates
+        if: matrix.toolchain == 'stable'
+        run: |
+          set -euo pipefail
+          if find . -path ./.git -prune -o -type l ! -exec test -e {} \; -print -quit | grep -q .; then
+            echo "dangling symlink found" >&2
+            exit 1
+          fi
+          for crate in opendal-service-vercel-artifacts opendal-service-vercel-blob; do
+            cargo package --locked -p "$crate"
+            archive="$(find target/package -maxdepth 1 -type f -name "${crate}-*.crate" -print -quit)"
+            if [ -z "$archive" ]; then
+              echo "missing package archive for $crate" >&2
+              exit 1
+            fi
+            listing="$(tar -tvzf "$archive")"
+            if grep -Eq '^l' <<<"$listing"; then
+              echo "package archive contains a symlink: $archive" >&2
+              exit 1
+            fi
+            for file in LICENSE NOTICE; do
+              if ! grep -Eq "^-.* ${crate}-[^/]+/${file}$" <<<"$listing"; then
+                echo "package archive is missing regular $file: $archive" >&2
+                exit 1
+              fi
+            done
+          done
