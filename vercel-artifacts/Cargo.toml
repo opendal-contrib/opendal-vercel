@@ -45,6 +45,7 @@ tokio = { version = "1.52", default-features = false }
 [dev-dependencies]
 anyhow = { version = "1.0.100", features = ["std"] }
 futures = { version = "0.3", default-features = false }
+opendal-http-transport-reqwest = "0.60.0"
 tokio = { version = "1.52", default-features = false, features = [
   "fs",
   "macros",
