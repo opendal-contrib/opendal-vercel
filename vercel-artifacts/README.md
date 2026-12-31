@@ -1,13 +1,20 @@
-# Apache OpenDAL™ Vercel Artifacts Service
+# opendal-service-vercel-artifacts
 
 [![CI](https://github.com/opendal-contrib/opendal-vercel/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/opendal-vercel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-vercel/blob/main/LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/opendal-service-vercel-artifacts.svg)](https://crates.io/crates/opendal-service-vercel-artifacts)
+[![docs.rs](https://img.shields.io/docsrs/opendal-service-vercel-artifacts)](https://docs.rs/opendal-service-vercel-artifacts/0.60.0)
 
-> **Note:** This project is maintained by the Apache OpenDAL™ PMC as a community-supported out-of-tree component under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+> **Note:** This project is independently developed and released as a community-maintained project outside the Apache Software Foundation (ASF). It is derived from Apache OpenDAL. The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
 
 `opendal-service-vercel-artifacts` provides access to the Vercel Remote Cache artifact
-service for applications built with Apache OpenDAL™.
+service for applications built with Apache OpenDAL 0.60.
 
+## Compatibility
+
+| Crate version | `opendal-core` | Minimum Rust |
+| :--- | :--- | :--- |
+| 0.60.0 | 0.60 | 1.95 |
 
 ## Use with `opendal-core`
 
@@ -21,7 +28,9 @@ Pass a configured service builder to `Operator::new`:
 
 ```rust
 use opendal_core::{Operator, OperatorRegistry, Result};
-use opendal_service_vercel_artifacts::{register_vercel_artifacts_service, VercelArtifacts};
+use opendal_service_vercel_artifacts::{
+    register_vercel_artifacts_service, VercelArtifacts, VERCEL_ARTIFACTS_SCHEME,
+};
 
 fn build_operator(builder: VercelArtifacts) -> Result<Operator> {
     Operator::new(builder)
@@ -30,20 +39,28 @@ fn build_operator(builder: VercelArtifacts) -> Result<Operator> {
 fn register_for_uri() {
     register_vercel_artifacts_service(OperatorRegistry::get());
 }
+
+fn build_from_options(access_token: &str) -> Result<Operator> {
+    Operator::via_iter(
+        VERCEL_ARTIFACTS_SCHEME,
+        [("access_token".to_string(), access_token.to_string())],
+    )
+}
 ```
 
-`register_for_uri` is only needed for scheme-driven construction through
-`Operator::from_uri` or `Operator::via_iter`.
+`register_vercel_artifacts_service` registers the `vercel-artifacts` scheme
+(`VERCEL_ARTIFACTS_SCHEME`) with the registry. Registration is only needed before
+scheme-driven construction through `Operator::from_uri` or `Operator::via_iter`;
+direct construction through `Operator::new` does not require registration.
 
 Services that send HTTP requests also require an HTTP transport in
-`OperationContext`. See the
-[`opendal-core` composition example](https://crates.io/crates/opendal-core).
+`OperationContext`; see the
+[`opendal-core` API documentation](https://docs.rs/opendal-core/0.60.0/opendal_core/).
 
 ## Documentation
 
-- [Service configuration and examples](https://opendal.apache.org/services/vercel-artifacts)
-- [Rust API documentation](https://docs.rs/opendal-service-vercel-artifacts)
-- [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
+- [Crate on crates.io](https://crates.io/crates/opendal-service-vercel-artifacts)
+- [Rust API documentation (0.60.0)](https://docs.rs/opendal-service-vercel-artifacts/0.60.0)
 
 ## Testing
 

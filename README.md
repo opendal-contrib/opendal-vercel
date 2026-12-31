@@ -3,16 +3,23 @@
 [![CI](https://github.com/opendal-contrib/opendal-vercel/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/opendal-vercel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-vercel/blob/main/LICENSE)
 
-> **Note:** This project is maintained by the Apache OpenDAL™ PMC as a community-supported out-of-tree component under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+> **Note:** This project is independently developed and released as a community-maintained project outside the Apache Software Foundation (ASF). It is derived from Apache OpenDAL. The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
 
-Vercel Artifacts and Vercel Blob services for Apache OpenDAL™ (community-supported).
+Vercel Artifacts and Vercel Blob service crates for applications built with Apache OpenDAL 0.60.
 
 ## Crates
 
-| Crate | Path |
-| :--- | :--- |
-| `opendal-service-vercel-artifacts` | [`vercel-artifacts`](./vercel-artifacts) |
-| `opendal-service-vercel-blob` | [`vercel-blob`](./vercel-blob) |
+| Crate | Path | Release | API docs |
+| :--- | :--- | :--- | :--- |
+| `opendal-service-vercel-artifacts` | [`vercel-artifacts`](./vercel-artifacts) | [crates.io](https://crates.io/crates/opendal-service-vercel-artifacts) | [docs.rs](https://docs.rs/opendal-service-vercel-artifacts/0.60.0) |
+| `opendal-service-vercel-blob` | [`vercel-blob`](./vercel-blob) | [crates.io](https://crates.io/crates/opendal-service-vercel-blob) | [docs.rs](https://docs.rs/opendal-service-vercel-blob/0.60.0) |
+
+## Compatibility
+
+| Crate | `opendal-core` | Minimum Rust |
+| :--- | :--- | :--- |
+| `opendal-service-vercel-artifacts` 0.60 | 0.60 | 1.95 |
+| `opendal-service-vercel-blob` 0.60 | 0.60 | 1.95 |
 
 ## Development
 

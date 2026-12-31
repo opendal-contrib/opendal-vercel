@@ -14,6 +14,7 @@
 
 [package]
 description = "Community-supported Vercel Artifacts service implementation for Apache OpenDAL"
+documentation = "https://docs.rs/opendal-service-vercel-artifacts"
 name = "opendal-service-vercel-artifacts"
 readme = "README.md"
 
@@ -23,6 +24,8 @@ license = "Apache-2.0"
 repository = "https://github.com/opendal-contrib/opendal-vercel"
 rust-version = "1.95"
 version = "0.60.0"
+keywords = ["opendal", "vercel", "artifacts", "cache", "storage"]
+categories = ["filesystem", "web-programming"]
 exclude = ["/.github/"]
 
 [package.metadata.docs.rs]
