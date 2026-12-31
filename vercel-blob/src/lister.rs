@@ -95,6 +95,7 @@ mod tests {
     use std::sync::Mutex;
     use std::time::Duration;
 
+    use futures::stream;
     use http::{Request, Response, StatusCode};
     use opendal_core::raw::oio::List;
     use opendal_core::{Buffer, Builder, HttpBody, HttpTransport, HttpTransporter};
@@ -130,9 +131,13 @@ mod tests {
                 .unwrap()
                 .pop_front()
                 .expect("unexpected extra list request (possible infinite pagination loop)");
+            let len = body.len() as u64;
             Ok(Response::builder()
                 .status(StatusCode::OK)
-                .body(HttpBody::from_buffer(Buffer::from(body)))
+                .body(HttpBody::new(
+                    stream::iter([Ok(Buffer::from(body))]),
+                    Some(len),
+                ))
                 .unwrap())
         }
     }

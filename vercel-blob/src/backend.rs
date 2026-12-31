@@ -182,21 +182,30 @@ impl Service for VercelBlobBackend {
         }
     }
     fn read(&self, ctx: &OperationContext, path: &str, args: OpRead) -> Result<Self::Reader> {
-        Ok(oio::StreamReader::new(VercelBlobReader::new(
-            self.clone(),
-            ctx.clone(),
-            path,
-            args,
-        )))
+        let output: oio::StreamReader<VercelBlobReader> = {
+            Ok(oio::StreamReader::new(VercelBlobReader::new(
+                self.clone(),
+                ctx.clone(),
+                path,
+                args,
+            )))
+        }?;
+
+        Ok(output)
     }
 
     fn write(&self, ctx: &OperationContext, path: &str, args: OpWrite) -> Result<Self::Writer> {
-        let concurrent = args.concurrent();
-        let writer = VercelBlobWriter::new(self.core.clone(), ctx.clone(), args, path.to_string());
+        let output: VercelBlobWriters = {
+            let concurrent = args.concurrent();
+            let writer =
+                VercelBlobWriter::new(self.core.clone(), ctx.clone(), args, path.to_string());
 
-        let w = oio::MultipartWriter::new(ctx.executor().clone(), writer, concurrent);
+            let w = oio::MultipartWriter::new(ctx.executor().clone(), writer, concurrent);
 
-        Ok(w)
+            Ok(w)
+        }?;
+
+        Ok(output)
     }
 
     fn copy(
@@ -245,15 +254,23 @@ impl Service for VercelBlobBackend {
     }
 
     fn list(&self, ctx: &OperationContext, path: &str, args: OpList) -> Result<Self::Lister> {
-        let l = VercelBlobLister::new(self.core.clone(), ctx.clone(), path, args.limit());
-        Ok(oio::PageLister::new(l))
+        let output: oio::PageLister<VercelBlobLister> = {
+            let l = VercelBlobLister::new(self.core.clone(), ctx.clone(), path, args.limit());
+            Ok(oio::PageLister::new(l))
+        }?;
+
+        Ok(output)
     }
 
     fn delete(&self, ctx: &OperationContext) -> Result<Self::Deleter> {
-        Ok(oio::OneShotDeleter::new(VercelBlobDeleter::new(
-            self.core.clone(),
-            ctx.clone(),
-        )))
+        let output: oio::OneShotDeleter<VercelBlobDeleter> = {
+            Ok(oio::OneShotDeleter::new(VercelBlobDeleter::new(
+                self.core.clone(),
+                ctx.clone(),
+            )))
+        }?;
+
+        Ok(output)
     }
 
     async fn rename(
@@ -287,6 +304,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
 
+    use futures::stream;
     use http::{Method, Request, Response, StatusCode};
     use opendal_core::raw::oio::Copy;
 
@@ -326,9 +344,13 @@ mod tests {
                 (StatusCode::METHOD_NOT_ALLOWED, String::new())
             };
 
+            let len = body.len() as u64;
             Ok(Response::builder()
                 .status(status)
-                .body(HttpBody::from_buffer(Buffer::from(body)))
+                .body(HttpBody::new(
+                    stream::iter([Ok(Buffer::from(body))]),
+                    Some(len),
+                ))
                 .unwrap())
         }
     }

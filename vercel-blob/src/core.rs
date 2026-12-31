@@ -32,7 +32,6 @@ use serde_json::json;
 use self::constants::*;
 use opendal_core::raw::*;
 use opendal_core::*;
-use opendal_reqsign::new_request_sign_error;
 
 pub(super) mod constants {
     // https://github.com/vercel/storage/blob/main/packages/blob/src/put.ts#L16
@@ -411,7 +410,7 @@ pub fn parse_blob(blob: &Blob) -> Result<Metadata> {
     if let Some(content_type) = blob.content_type.clone() {
         md.content_type(&content_type);
     }
-    md.last_modified(parse_timestamp(&blob.uploaded_at)?);
+    md.last_modified(blob.uploaded_at.parse::<Timestamp>()?);
     md.content_disposition(&blob.content_disposition);
     Ok(md.build())
 }

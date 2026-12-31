@@ -17,7 +17,6 @@
 
 use std::fmt::Debug;
 
-use opendal_core::raw::RedactedEndpoint;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -45,7 +44,6 @@ pub struct VercelArtifactsConfig {
 impl Debug for VercelArtifactsConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("VercelArtifactsConfig")
-            .field("endpoint", &self.endpoint.as_deref().map(RedactedEndpoint))
             .finish_non_exhaustive()
     }
 }
@@ -107,10 +105,8 @@ mod tests {
     }
 
     #[test]
-    fn from_uri_without_options_leaves_credentials_and_team_unset() {
-        let uri =
-            OperatorUri::new("vercel-artifacts://cache", Vec::<(String, String)>::new()).unwrap();
-        let cfg = VercelArtifactsConfig::from_uri(&uri).unwrap();
+    fn defaults_are_none() {
+        let cfg = VercelArtifactsConfig::default();
         assert!(cfg.access_token.is_none());
         assert!(cfg.endpoint.is_none());
         assert!(cfg.team_id.is_none());

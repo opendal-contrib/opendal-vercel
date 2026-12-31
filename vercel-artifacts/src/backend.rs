@@ -28,6 +28,7 @@ use super::writer::VercelArtifactsWriter;
 use opendal_core::raw::*;
 use opendal_core::*;
 
+#[doc = include_str!("docs.md")]
 use std::fmt::Debug;
 
 use super::VERCEL_ARTIFACTS_SCHEME;
@@ -110,7 +111,6 @@ impl Builder for VercelArtifactsBuilder {
             .config
             .endpoint
             .unwrap_or_else(|| "https://api.vercel.com".to_string());
-        validate_http_endpoint(&endpoint)?;
 
         let mut query = QueryPairsWriter::new("");
         if let Some(team_id) = self.config.team_id.as_deref() {
@@ -194,21 +194,29 @@ impl Service for VercelArtifactsBackend {
         }
     }
     fn read(&self, ctx: &OperationContext, path: &str, args: OpRead) -> Result<Self::Reader> {
-        Ok(oio::StreamReader::new(VercelArtifactsReader::new(
-            self.clone(),
-            ctx.clone(),
-            path,
-            args,
-        )))
+        let output: oio::StreamReader<VercelArtifactsReader> = {
+            Ok(oio::StreamReader::new(VercelArtifactsReader::new(
+                self.clone(),
+                ctx.clone(),
+                path,
+                args,
+            )))
+        }?;
+
+        Ok(output)
     }
 
     fn write(&self, ctx: &OperationContext, path: &str, args: OpWrite) -> Result<Self::Writer> {
-        Ok(oio::OneShotWriter::new(VercelArtifactsWriter::new(
-            self.core.clone(),
-            ctx.clone(),
-            args,
-            path.to_string(),
-        )))
+        let output: oio::OneShotWriter<VercelArtifactsWriter> = {
+            Ok(oio::OneShotWriter::new(VercelArtifactsWriter::new(
+                self.core.clone(),
+                ctx.clone(),
+                args,
+                path.to_string(),
+            )))
+        }?;
+
+        Ok(output)
     }
 
     fn delete(&self, _ctx: &OperationContext) -> Result<Self::Deleter> {
@@ -269,6 +277,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
+    use futures::stream;
     use http::{Request, Response, StatusCode};
 
     use super::*;
@@ -284,7 +293,10 @@ mod tests {
             Ok(Response::builder()
                 .status(StatusCode::OK)
                 .header(http::header::CONTENT_LENGTH, "4")
-                .body(HttpBody::from_buffer(Buffer::from("data")))
+                .body(HttpBody::new(
+                    stream::iter([Ok(Buffer::from("data"))]),
+                    Some(4),
+                ))
                 .unwrap())
         }
     }
