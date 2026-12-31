@@ -59,8 +59,10 @@ repository root:
 cargo test -p opendal-service-vercel-blob --test behavior -- --ignored --nocapture
 ```
 
-The test appends a unique run directory under the configured root, creates only
-its own keys, and deletes the keys it creates. Tests do not load `.env` files
+The test appends a unique run directory under the configured root, operates only
+on exact keys under that directory, and attempts bounded cleanup of those keys
+regardless of operation success, error, mismatch, or timeout. Cleanup failures
+are returned with any operation errors. Tests do not load `.env` files
 automatically and PR CI never runs the ignored live test.
 
 ## License

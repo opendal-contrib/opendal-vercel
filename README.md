@@ -41,18 +41,34 @@ tests never load `.env` files automatically, and `.env` is gitignored. For Verce
 Artifacts, use a disposable team/project and token; the test writes unique
 artifact keys, and because this service has no delete operation those artifacts
 are left to expire. For Vercel Blob, set `OPENDAL_VERCEL_BLOB_ROOT` to a
-disposable prefix; the test appends a unique run directory, creates only keys
-under it, and deletes the keys it creates.
+disposable prefix; the test appends a unique run directory, operates only on
+exact keys under it, and attempts bounded cleanup of those keys regardless of
+whether the operations succeed, fail, mismatch, or time out.
 
-Export the variables explicitly and run only the live test you intend to use:
+Copy `.env.example` to `.env` and fill in only the service you intend to test,
+leaving the other service's token empty. Export the variables explicitly and
+run only the matching live test from the repository root:
 
 ```shell
 cp .env.example .env
-# Fill in disposable scope values in .env, then export them explicitly.
+# Fill in only the service you intend to test in .env.
+```
+
+Vercel Artifacts:
+
+```shell
 set -a
 . ./.env
 set +a
 cargo test -p opendal-service-vercel-artifacts --test behavior -- --ignored --nocapture
+```
+
+Vercel Blob:
+
+```shell
+set -a
+. ./.env
+set +a
 cargo test -p opendal-service-vercel-blob --test behavior -- --ignored --nocapture
 ```
 
