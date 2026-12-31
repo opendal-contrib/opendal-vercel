@@ -45,6 +45,27 @@ Services that send HTTP requests also require an HTTP transport in
 - [Rust API documentation](https://docs.rs/opendal-service-vercel-artifacts)
 - [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
 
+## Testing
+
+Offline tests run with `cargo test -p opendal-service-vercel-artifacts` and use an
+in-process HTTP transport; they do not require credentials or network access.
+
+Live behavior tests are ignored by default and require an explicitly disposable
+Vercel Artifacts token/team/project. Export
+`OPENDAL_VERCEL_ARTIFACTS_ACCESS_TOKEN` and, if needed, the optional
+`OPENDAL_VERCEL_ARTIFACTS_ENDPOINT`, `OPENDAL_VERCEL_ARTIFACTS_TEAM_ID`, and
+`OPENDAL_VERCEL_ARTIFACTS_TEAM_SLUG` variables (see the root `.env.example`), then
+run from the repository root:
+
+```shell
+cargo test -p opendal-service-vercel-artifacts --test behavior -- --ignored --nocapture
+```
+
+The test writes unique artifact keys and reads them back. This service has no
+delete operation, so use a disposable scope and let the generated artifacts
+expire. Tests do not load `.env` files automatically and PR CI never runs the
+ignored live test.
+
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](https://github.com/opendal-contrib/opendal-vercel/blob/main/LICENSE) and [NOTICE](https://github.com/opendal-contrib/opendal-vercel/blob/main/NOTICE).

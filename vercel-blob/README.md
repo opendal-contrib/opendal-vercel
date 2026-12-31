@@ -45,6 +45,24 @@ Services that send HTTP requests also require an HTTP transport in
 - [Rust API documentation](https://docs.rs/opendal-service-vercel-blob)
 - [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
 
+## Testing
+
+Offline tests run with `cargo test -p opendal-service-vercel-blob` and use an
+in-process HTTP transport; they do not require credentials or network access.
+
+Live behavior tests are ignored by default and require an explicitly disposable
+Vercel Blob scope. Export `OPENDAL_VERCEL_BLOB_ROOT` and
+`OPENDAL_VERCEL_BLOB_TOKEN` (see the root `.env.example`), then run from the
+repository root:
+
+```shell
+cargo test -p opendal-service-vercel-blob --test behavior -- --ignored --nocapture
+```
+
+The test appends a unique run directory under the configured root, creates only
+its own keys, and deletes the keys it creates. Tests do not load `.env` files
+automatically and PR CI never runs the ignored live test.
+
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](https://github.com/opendal-contrib/opendal-vercel/blob/main/LICENSE) and [NOTICE](https://github.com/opendal-contrib/opendal-vercel/blob/main/NOTICE).
